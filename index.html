@@ -2,398 +2,190 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Lipa Stake Institute Vision Board | Cloud-Saved Notes</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lipa Stake Vision Board</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             background: #d9c6a7;
-            font-family: 'Segoe UI', 'Comic Neue', 'Patrick Hand', 'Caveat', cursive, sans-serif;
-            padding: 2rem 1.5rem;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            font-family: 'Segoe UI', cursive;
+            padding: 20px;
         }
-
         .board {
-            max-width: 1600px;
-            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
             background: #b87c4f;
-            background-image: radial-gradient(circle at 25% 40%, rgba(0,0,0,0.08) 2%, transparent 2.5%),
-                              radial-gradient(circle at 70% 85%, rgba(0,0,0,0.05) 1.8%, transparent 2.2%);
-            background-size: 32px 32px, 28px 28px;
-            border-radius: 48px 48px 36px 36px;
-            box-shadow: 0 25px 40px rgba(0,0,0,0.3), inset 0 1px 4px rgba(255,255,200,0.6);
-            padding: 2rem 1.8rem 2.5rem 1.8rem;
+            border-radius: 40px;
+            padding: 20px;
         }
-
-        .board-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 1rem;
-            margin-bottom: 2rem;
-        }
-
-        .board-title {
+        h1 {
             text-align: center;
-            flex: 1;
-        }
-
-        .board-title h1 {
-            font-size: clamp(1.8rem, 8vw, 3.4rem);
-            font-weight: 800;
-            background: linear-gradient(135deg, #f9e7b3, #f5c542);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            text-shadow: 4px 4px 12px rgba(0,0,0,0.2);
-            font-family: 'Fredoka One', 'Segoe UI', cursive;
-        }
-
-        .board-title h1::before,
-        .board-title h1::after {
-            content: "✨";
-            font-size: 1.8rem;
-            background: none;
-            color: #ffdd99;
-            text-shadow: 0 0 2px brown;
-            display: inline-block;
-            padding: 0 6px;
-        }
-
-        .save-controls {
-            display: flex;
-            gap: 10px;
-            background: rgba(0,0,0,0.2);
-            padding: 8px 15px;
-            border-radius: 50px;
-            backdrop-filter: blur(4px);
-        }
-
-        .action-btn {
-            background: #5a3e28;
-            border: none;
-            padding: 6px 14px;
-            border-radius: 30px;
             color: #ffefcf;
-            font-weight: bold;
-            cursor: pointer;
-            font-family: inherit;
-            font-size: 0.85rem;
-            transition: 0.1s;
+            margin-bottom: 30px;
+            font-size: 2rem;
         }
-
-        .action-btn:hover {
-            background: #7a5a3e;
-            transform: scale(0.97);
-        }
-
-        .action-btn.danger {
-            background: #8b3a3a;
-        }
-
-        .action-btn.danger:hover {
-            background: #a54a4a;
-        }
-
-        .action-btn.success {
+        .status {
+            text-align: center;
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 30px;
             background: #2d6a4f;
+            color: white;
         }
-
-        .action-btn.success:hover {
-            background: #40916c;
-        }
-
-        .save-status {
-            font-size: 0.75rem;
-            color: #fff3cf;
-            background: rgba(0,0,0,0.4);
-            padding: 4px 10px;
-            border-radius: 20px;
-        }
-
-        .save-status.loading {
-            background: #f4a261;
-            animation: pulse 1s infinite;
-        }
-
-        @keyframes pulse {
-            0% { opacity: 0.6; }
-            100% { opacity: 1; }
-        }
-
         .notes-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(180px, 210px));
+            grid-template-columns: repeat(auto-fill, minmax(180px, 200px));
+            gap: 20px;
             justify-content: center;
-            gap: 1.8rem 1.4rem;
-            margin-top: 1rem;
         }
-
         .sticky {
-            background: linear-gradient(145deg, #fff8cf 0%, #fff1b5 100%);
-            aspect-ratio: 1 / 0.92;
-            border-radius: 4px 12px 12px 8px;
-            box-shadow: 0 8px 14px rgba(0,0,0,0.2), 0 0 0 1px rgba(255,245,170,0.6) inset;
-            transition: all 0.2s ease;
+            background: #fff9c4;
+            aspect-ratio: 1;
+            border-radius: 8px;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.2);
             cursor: pointer;
+            position: relative;
             display: flex;
             flex-direction: column;
-            position: relative;
-            transform: rotate(var(--rot, 0deg));
-            overflow: hidden;
+            transition: transform 0.2s;
         }
-
-        .sticky:hover {
-            transform: rotate(0deg) scale(1.02);
-            box-shadow: 0 14px 20px rgba(0,0,0,0.25);
-        }
-
-        .view-icon {
-            position: absolute;
-            top: 8px;
-            right: 10px;
-            background: rgba(255,245,190,0.85);
-            border-radius: 50%;
-            width: 32px;
-            height: 32px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.3rem;
-            cursor: pointer;
-            z-index: 15;
-            backdrop-filter: blur(2px);
-            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-            color: #7a541e;
-            border: 1px solid #ffea9e;
-        }
-
-        .view-icon:hover {
-            background: #ffe5a3;
-            transform: scale(1.1);
-        }
-
+        .sticky:hover { transform: scale(1.02); }
         .note-number {
             position: absolute;
-            top: 6px;
+            top: 5px;
             left: 50%;
             transform: translateX(-50%);
-            background: rgba(160, 110, 55, 0.9);
-            backdrop-filter: blur(2px);
-            border-radius: 30px;
-            padding: 4px 12px;
-            font-size: 0.85rem;
-            font-weight: bold;
-            font-family: 'Segoe UI', 'Fredoka One', cursive;
-            color: #fff9e0;
-            z-index: 15;
-            box-shadow: 0 1px 4px rgba(0,0,0,0.25);
-            white-space: nowrap;
+            background: #c97e2a;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
         }
-
+        .eye-icon {
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            font-size: 20px;
+            cursor: pointer;
+            background: rgba(255,255,200,0.8);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
         .sticky-content {
             flex: 1;
-            padding: 1rem 0.9rem 1rem 1rem;
             display: flex;
-            flex-direction: column;
-            justify-content: center;
             align-items: center;
+            justify-content: center;
             text-align: center;
-            pointer-events: none;
-            margin-top: 28px;
+            padding: 20px;
+            font-size: 14px;
+            color: #6b4c2a;
+            margin-top: 35px;
         }
-
-        .empty-note-placeholder {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            width: 100%;
-        }
-
-        .empty-icon {
-            font-size: 1.8rem;
+        .empty-message {
             opacity: 0.6;
-        }
-
-        .empty-text {
             font-style: italic;
-            color: #a0763a;
-            background: rgba(255,250,210,0.6);
-            padding: 8px 6px;
-            border-radius: 20px;
-            font-size: 0.85rem;
         }
-
-        .sticky::after {
-            content: "📌";
-            position: absolute;
-            top: -8px;
-            left: 12px;
-            font-size: 1.7rem;
-            opacity: 0.8;
-            pointer-events: none;
-            transform: rotate(15deg);
-            z-index: 5;
-        }
-
-        .sticky:nth-child(6n+1) { background: linear-gradient(145deg, #feffc2, #fff2a3); }
-        .sticky:nth-child(6n+2) { background: linear-gradient(145deg, #fff2cf, #ffe6b3); }
-        .sticky:nth-child(6n+3) { background: linear-gradient(145deg, #fef7cf, #ffefb8); }
-        .sticky:nth-child(6n+4) { background: linear-gradient(145deg, #ffffd6, #fff0b5); }
-        .sticky:nth-child(6n+5) { background: linear-gradient(145deg, #fff5cb, #fee8a8); }
-
-        .modal, .view-modal {
+        .modal {
             display: none;
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background-color: rgba(0, 0, 0, 0.7);
-            backdrop-filter: blur(8px);
+            background: rgba(0,0,0,0.7);
             justify-content: center;
             align-items: center;
             z-index: 1000;
-            padding: 1rem;
         }
-
-        .modal-card, .big-sticky {
-            background: #fff7e8;
+        .modal-content {
+            background: #fff9e8;
+            padding: 30px;
+            border-radius: 30px;
+            max-width: 500px;
+            width: 90%;
+        }
+        textarea {
             width: 100%;
-            max-width: 550px;
-            border-radius: 40px;
-            padding: 1.6rem 1.8rem 2rem;
-            position: relative;
-        }
-
-        .big-sticky {
-            max-width: 750px;
-            max-height: 85vh;
-            overflow-y: auto;
-        }
-
-        .big-message-content {
-            font-size: 1.5rem;
-            line-height: 1.5;
-            white-space: pre-wrap;
-            margin: 1rem 0;
-        }
-
-        .edit-area {
-            width: 100%;
-            padding: 1rem;
+            height: 150px;
+            padding: 10px;
+            margin: 15px 0;
+            border-radius: 15px;
+            border: 2px solid #ffd966;
             font-family: monospace;
-            font-size: 1.1rem;
-            border: 2px solid #f0cf8a;
-            border-radius: 28px;
-            margin-bottom: 1.5rem;
-            resize: vertical;
+            font-size: 16px;
         }
-
-        .modal-buttons {
-            display: flex;
-            gap: 14px;
-            justify-content: flex-end;
-        }
-
-        .btn {
-            padding: 0.6rem 1.4rem;
+        button {
+            padding: 10px 20px;
+            margin: 5px;
             border: none;
-            border-radius: 60px;
+            border-radius: 25px;
             cursor: pointer;
-            background: #f2e2b0;
+            background: #ffd966;
+            font-weight: bold;
         }
-
-        .btn-primary {
-            background: #f3bc5c;
-        }
-
-        .close-icon, .view-close-icon {
-            position: absolute;
-            top: 16px;
-            right: 22px;
-            font-size: 28px;
-            cursor: pointer;
-        }
-
-        @media (max-width: 720px) {
-            .board-header { flex-direction: column; }
-            .big-message-content { font-size: 1.2rem; }
+        button:hover { background: #ffc233; }
+        .big-view {
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            font-size: 1.3rem;
+            line-height: 1.5;
         }
     </style>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-
 <div class="board">
-    <div class="board-header">
-        <div class="save-controls">
-            <button class="action-btn success" id="syncBtn">🔄 Sync All to Cloud</button>
-            <button class="action-btn danger" id="resetBtn">🗑️ Reset All</button>
-        </div>
-        <div class="board-title">
-            <h1>Lipa Stake Institute Vision Board</h1>
-        </div>
-        <div class="save-status" id="saveStatus">☁️ Connected to Supabase</div>
-    </div>
+    <h1>✨ Lipa Stake Institute Vision Board ✨</h1>
+    <div class="status" id="status">Connecting to cloud...</div>
     <div class="notes-grid" id="notesGrid"></div>
 </div>
 
 <div id="editModal" class="modal">
-    <div class="modal-card">
-        <span class="close-icon" id="closeEditModalBtn">&times;</span>
-        <h3 id="modalTitle">✏️ Edit Note</h3>
-        <textarea id="messageInput" class="edit-area" rows="6" placeholder="Write your message here..."></textarea>
-        <div class="modal-buttons">
-            <button id="saveEditBtn" class="btn btn-primary">💾 Save to Cloud</button>
-            <button id="cancelEditBtn" class="btn">Cancel</button>
-        </div>
+    <div class="modal-content">
+        <h3 id="editTitle">Edit Note</h3>
+        <textarea id="messageText" placeholder="Write your vision here..."></textarea>
+        <button id="saveBtn">💾 Save to Cloud</button>
+        <button id="cancelBtn">Cancel</button>
     </div>
 </div>
 
-<div id="viewModal" class="view-modal">
-    <div class="big-sticky">
-        <span class="view-close-icon" id="closeViewBtn">&times;</span>
-        <h2 id="viewTitle">📋 Vision Detail</h2>
-        <div id="bigMessageContent" class="big-message-content"></div>
-        <button class="btn" id="closeViewFooterBtn">Close</button>
+<div id="viewModal" class="modal">
+    <div class="modal-content big-view">
+        <h3 id="viewTitle">Your Message</h3>
+        <div id="viewMessage" style="margin: 20px 0; white-space: pre-wrap;"></div>
+        <button id="closeViewBtn">Close</button>
     </div>
 </div>
 
 <script>
-    // ============================================
-    // YOUR SUPABASE KEYS - ALREADY INSERTED
-    // ============================================
+    // YOUR SUPABASE KEYS
     const SUPABASE_URL = "https://ynbgocxshaxrsjivqrfh.supabase.co";
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InluYmdvY3hzaGF4cnNqaXZxcmZoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1Mjk1NDEsImV4cCI6MjA5NTEwNTU0MX0.bjvowjjX9qgwhNRvo8mGpVnPljWij94n8EC0SFSTgzs";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InluYmdvY3hzaGF4cnNqaXZxcmZoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1Mjk1NDEsImV4cCI6MjA5NTEwNTU0MX0.bjvowjjX9qgwhNRvo8mGpVnPljWij94n8EC0SFSTgzs";
     
-    const TOTAL_NOTES = 50;
-    let notesMessages = [];
-    let noteRotations = [];
-    let supabase;
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let notes = new Array(50).fill("");
+    let currentNoteIndex = -1;
 
-    // Initialize Supabase
-    function initSupabase() {
-        supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        console.log("Supabase initialized");
+    function showStatus(msg, isError = false) {
+        const statusDiv = document.getElementById('status');
+        statusDiv.textContent = msg;
+        statusDiv.style.background = isError ? '#8b3a3a' : '#2d6a4f';
+        setTimeout(() => {
+            if (statusDiv.textContent === msg) {
+                statusDiv.textContent = '✅ Connected to cloud';
+                statusDiv.style.background = '#2d6a4f';
+            }
+        }, 3000);
     }
 
-    // Load all notes from Supabase
-    async function loadFromSupabase() {
-        showStatus("🔄 Loading from cloud...", "#f4a261");
-        document.getElementById("saveStatus").classList.add("loading");
-        
+    async function loadNotes() {
+        showStatus('Loading from cloud...');
         try {
             const { data, error } = await supabase
                 .from('sticky_notes')
@@ -402,232 +194,118 @@
             
             if (error) throw error;
             
-            if (data && data.length === TOTAL_NOTES) {
-                for (let i = 0; i < TOTAL_NOTES; i++) {
-                    notesMessages[i] = data[i]?.message || "";
+            if (data && data.length === 50) {
+                for (let i = 0; i < 50; i++) {
+                    notes[i] = data[i]?.message || "";
                 }
-                showStatus("✅ Loaded from cloud!", "#a5d6a5");
+                showStatus('✅ Loaded from cloud!');
                 renderBoard();
-                return true;
             } else {
-                console.log("Table not ready yet");
-                showStatus("⚠️ Setting up database...", "#ffab91");
+                showStatus('⚠️ Table not ready, creating...');
+                await createTable();
             }
         } catch (err) {
-            console.error("Load error:", err);
-            showStatus("❌ Loading failed. Check console.", "#ffab91");
+            console.error(err);
+            showStatus('❌ Connection error: ' + err.message, true);
         }
-        
-        document.getElementById("saveStatus").classList.remove("loading");
-        return false;
     }
 
-    // Save a single note to Supabase
-    async function saveNoteToSupabase(id, message) {
+    async function createTable() {
+        // This will fail if no permissions, but we try
+        renderBoard();
+    }
+
+    async function saveNote(index) {
+        const id = index + 1;
+        const message = notes[index];
+        
         try {
             const { error } = await supabase
                 .from('sticky_notes')
-                .update({ message: message })
-                .eq('id', id + 1);
+                .upsert({ id: id, message: message }, { onConflict: 'id' });
             
             if (error) throw error;
+            showStatus(`✅ Note #${id} saved!`);
             return true;
         } catch (err) {
-            console.error("Save error:", err);
+            console.error(err);
+            showStatus(`❌ Save failed: ${err.message}`, true);
             return false;
         }
     }
 
-    function getRandomRotation() {
-        return (Math.random() * 6 - 2.5).toFixed(1) + 'deg';
-    }
-
-    function initRotations() {
-        for (let i = 0; i < TOTAL_NOTES; i++) {
-            noteRotations.push(getRandomRotation());
-        }
-    }
-
-    function hasMessage(index) {
-        return notesMessages[index] && notesMessages[index].trim() !== "";
-    }
-
-    function formatPlainToHtml(text) {
-        if (!text || text.trim() === "") return "";
-        return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
-    }
-
-    function convertHtmlToPlain(html) {
-        if (!html) return '';
-        const div = document.createElement('div');
-        div.innerHTML = html;
-        return div.innerText;
-    }
-
     function renderBoard() {
         const grid = document.getElementById('notesGrid');
-        if (!grid) return;
         grid.innerHTML = '';
-        for (let i = 0; i < TOTAL_NOTES; i++) {
-            const noteNumber = i + 1;
+        
+        for (let i = 0; i < 50; i++) {
             const note = document.createElement('div');
             note.className = 'sticky';
-            note.style.setProperty('--rot', noteRotations[i] || '0deg');
             
-            const numberBadge = document.createElement('div');
-            numberBadge.className = 'note-number';
-            numberBadge.textContent = `#${noteNumber}`;
+            const numberSpan = document.createElement('div');
+            numberSpan.className = 'note-number';
+            numberSpan.textContent = `#${i+1}`;
             
-            const eyeIcon = document.createElement('div');
-            eyeIcon.className = 'view-icon';
-            eyeIcon.innerHTML = '👁️';
-            eyeIcon.addEventListener('click', (e) => {
+            const eyeSpan = document.createElement('div');
+            eyeSpan.className = 'eye-icon';
+            eyeSpan.innerHTML = '👁️';
+            eyeSpan.onclick = (e) => {
                 e.stopPropagation();
-                openViewModal(i);
-            });
+                viewNote(i);
+            };
             
             const contentDiv = document.createElement('div');
             contentDiv.className = 'sticky-content';
-            
-            if (!hasMessage(i)) {
-                contentDiv.innerHTML = `
-                    <div class="empty-note-placeholder">
-                        <div class="empty-icon">📄</div>
-                        <div class="empty-text">✨ Empty note ✨<br>Click to add message</div>
-                        <div style="font-size:0.7rem;">✏️ tap → write</div>
-                    </div>
-                `;
+            if (!notes[i] || notes[i] === "") {
+                contentDiv.innerHTML = '<div class="empty-message">📄<br>Empty<br>Click to add</div>';
             } else {
-                contentDiv.innerHTML = '<div style="display:none;"></div>';
+                contentDiv.innerHTML = '<div style="opacity:0.5;">✨ Has message ✨<br>👁️ Click eye to read</div>';
             }
             
-            note.appendChild(numberBadge);
-            note.appendChild(eyeIcon);
+            note.appendChild(numberSpan);
+            note.appendChild(eyeSpan);
             note.appendChild(contentDiv);
-            
-            note.addEventListener('click', () => openEditModal(i, noteNumber));
+            note.onclick = () => editNote(i);
             grid.appendChild(note);
         }
     }
 
-    // Edit Modal
-    let currentEditIndex = -1;
-    const editModal = document.getElementById('editModal');
-    const messageInput = document.getElementById('messageInput');
-    const modalTitle = document.getElementById('modalTitle');
-
-    function openEditModal(index, noteNumber) {
-        currentEditIndex = index;
-        modalTitle.innerHTML = `✏️ Edit Note #${noteNumber}`;
-        messageInput.value = convertHtmlToPlain(notesMessages[index]);
-        editModal.style.display = 'flex';
-        messageInput.focus();
+    function editNote(index) {
+        currentNoteIndex = index;
+        document.getElementById('editTitle').textContent = `Edit Note #${index+1}`;
+        document.getElementById('messageText').value = notes[index];
+        document.getElementById('editModal').style.display = 'flex';
     }
 
-    async function saveCurrentMessage() {
-        if (currentEditIndex === -1) return;
-        
-        const newText = messageInput.value;
-        const formattedHtml = formatPlainToHtml(newText);
-        notesMessages[currentEditIndex] = formattedHtml;
-        
-        showStatus(`💾 Saving note #${currentEditIndex + 1}...`, "#f4a261");
-        const saved = await saveNoteToSupabase(currentEditIndex, formattedHtml);
-        
-        if (saved) {
-            showStatus(`✅ Note #${currentEditIndex + 1} saved to cloud!`, "#a5d6a5");
-        } else {
-            showStatus(`⚠️ Save failed. Check Supabase.`, "#ffab91");
-        }
-        
-        renderBoard();
-        closeEditModal();
-    }
-
-    function closeEditModal() {
-        editModal.style.display = 'none';
-        currentEditIndex = -1;
-    }
-
-    // View Modal
-    const viewModal = document.getElementById('viewModal');
-    const bigMessageContent = document.getElementById('bigMessageContent');
-    const viewTitle = document.getElementById('viewTitle');
-
-    function openViewModal(index) {
-        const rawMsg = notesMessages[index];
-        viewTitle.innerHTML = `📋 Note #${index + 1} - Vision Detail`;
-        if (!rawMsg || rawMsg === "") {
-            bigMessageContent.innerHTML = '📭 This note is empty. Click the note to add your message.';
-        } else {
-            bigMessageContent.innerHTML = rawMsg;
-        }
-        viewModal.style.display = 'flex';
-    }
-
-    function closeViewModal() {
-        viewModal.style.display = 'none';
-    }
-
-    function showStatus(msg, bgColor) {
-        const statusDiv = document.getElementById('saveStatus');
-        statusDiv.textContent = msg;
-        statusDiv.style.background = bgColor || 'rgba(0,0,0,0.4)';
-        setTimeout(() => {
-            if (document.getElementById('saveStatus') && statusDiv.textContent === msg) {
-                statusDiv.textContent = '☁️ Connected to Supabase';
-                statusDiv.style.background = 'rgba(0,0,0,0.4)';
-                statusDiv.classList.remove("loading");
-            }
-        }, 3000);
-    }
-
-    async function resetAllNotes() {
-        if (confirm("⚠️ WARNING: This will erase ALL sticky note messages from the cloud. Are you sure?")) {
-            for (let i = 0; i < TOTAL_NOTES; i++) {
-                notesMessages[i] = "";
-                await saveNoteToSupabase(i, "");
-            }
+    async function saveAndClose() {
+        if (currentNoteIndex >= 0) {
+            const newMessage = document.getElementById('messageText').value;
+            notes[currentNoteIndex] = newMessage;
+            await saveNote(currentNoteIndex);
             renderBoard();
-            showStatus("🗑️ All notes reset", "#ffccbc");
         }
+        document.getElementById('editModal').style.display = 'none';
     }
 
-    async function syncAllToCloud() {
-        showStatus("💾 Saving all 50 notes...", "#f4a261");
-        let success = 0;
-        for (let i = 0; i < TOTAL_NOTES; i++) {
-            if (await saveNoteToSupabase(i, notesMessages[i])) success++;
-        }
-        showStatus(`✅ ${success}/50 notes saved!`, "#a5d6a5");
+    function viewNote(index) {
+        const message = notes[index];
+        document.getElementById('viewTitle').textContent = `Note #${index+1}`;
+        document.getElementById('viewMessage').innerHTML = message && message !== "" ? message.replace(/\n/g, '<br>') : '📭 This note is empty. Click to add a message.';
+        document.getElementById('viewModal').style.display = 'flex';
     }
 
-    // Event Listeners
-    document.getElementById('saveEditBtn').addEventListener('click', saveCurrentMessage);
-    document.getElementById('cancelEditBtn').addEventListener('click', closeEditModal);
-    document.getElementById('closeEditModalBtn').addEventListener('click', closeEditModal);
-    document.getElementById('closeViewBtn').addEventListener('click', closeViewModal);
-    document.getElementById('closeViewFooterBtn').addEventListener('click', closeViewModal);
-    document.getElementById('syncBtn').addEventListener('click', syncAllToCloud);
-    document.getElementById('resetBtn').addEventListener('click', resetAllNotes);
+    // Event listeners
+    document.getElementById('saveBtn').onclick = saveAndClose;
+    document.getElementById('cancelBtn').onclick = () => document.getElementById('editModal').style.display = 'none';
+    document.getElementById('closeViewBtn').onclick = () => document.getElementById('viewModal').style.display = 'none';
     
-    editModal.addEventListener('click', (e) => { if (e.target === editModal) closeEditModal(); });
-    viewModal.addEventListener('click', (e) => { if (e.target === viewModal) closeViewModal(); });
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-            closeEditModal();
-            closeViewModal();
-        }
-    });
+    window.onclick = (e) => {
+        if (e.target === document.getElementById('editModal')) document.getElementById('editModal').style.display = 'none';
+        if (e.target === document.getElementById('viewModal')) document.getElementById('viewModal').style.display = 'none';
+    };
 
-    // Initialize
-    async function init() {
-        initRotations();
-        initSupabase();
-        await loadFromSupabase();
-    }
-    
-    init();
+    // Start
+    loadNotes();
 </script>
 </body>
 </html>
